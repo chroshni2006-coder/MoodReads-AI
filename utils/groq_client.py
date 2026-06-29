@@ -10,9 +10,14 @@ import os
 
 load_dotenv()
 
-api_key = os.getenv("GROQ_API_KEY")
 
-client = Groq(api_key=api_key)
+def _get_client():
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "GROQ_API_KEY is not set. Set the GROQ_API_KEY environment variable (or add it to Streamlit Secrets) before deploying. Do not commit your key to source control."
+        )
+    return Groq(api_key=api_key)
 
 
 def get_book_recommendations(mood):
@@ -23,6 +28,8 @@ def get_book_recommendations(mood):
     """
 
     prompt = BOOK_RECOMMENDATION_PROMPT.format(mood=mood)
+
+    client = _get_client()
 
     response = client.chat.completions.create(
         model="llama-3.3-70b-versatile",   # Replace if your mentor specifies another model
